@@ -2,12 +2,17 @@
 #include <string.h>
 #include <stdbool.h>
 
+#define MAX_LIBROS 20
+#define MAX_TITULO 100
+#define MAX_AUTOR 50
+// Definición de la estructura que representa un libro
 struct libros{
-	char titulo[100];
-	char autor[50];
+	char titulo[MAX_TITULO];
+	char autor[MAX_AUTOR];
 	int publicacion;
 	
 };
+// Muestra el menú principal del programa
 void menu(){
     printf("1)Cargar libros.\n");
 	printf("2)Mostrar libros.\n");
@@ -16,7 +21,8 @@ void menu(){
 	printf("5)Buscar en lista desde archivo.\n");
 	printf("6)Salir.\n");
 }
-void cargar_libros(struct libros c[20],int cantidad){
+// Permite ingresar un nuevo libro en la colección
+void cargar_libros(struct libros c[MAX_LIBROS],int cantidad){
 	printf("Ingrese el título del libro: \n");
 	scanf("%s",c[cantidad].titulo);
 	printf("Ingrese el nombre del autor: \n");
@@ -25,7 +31,8 @@ void cargar_libros(struct libros c[20],int cantidad){
 	scanf("%i",&c[cantidad].publicacion);
 	printf("Libro cargado correctamente.\n");
 }
-void mostrar_libros(struct libros c[20],int cantidad){
+// Muestra en pantalla todos los libros almacenados	
+void mostrar_libros(struct libros c[MAX_LIBROS],int cantidad){
     int i;
     for(i=0;i<cantidad;i++){
 		printf("Título:%s\n",c[i].titulo);
@@ -33,9 +40,10 @@ void mostrar_libros(struct libros c[20],int cantidad){
 		printf("Año de publicación:%i\n\n",c[i].publicacion);
     }
 }
-void buscar_libros(struct libros c[20],int cantidad){
+// Permite buscar libros por título, autor o año de publicación	
+void buscar_libros(struct libros c[MAX_LIBROS],int cantidad){
     int opcion,resultado,buscar,i;
-	char busqueda[100];
+	char busqueda[MAX_LIBROS];
 	bool encontrado=false;
 	printf("1)Título.\n");
 	printf("2)Autor.\n");
@@ -43,7 +51,7 @@ void buscar_libros(struct libros c[20],int cantidad){
 	printf("Seleccione la opción que desee:\n");
 	scanf("%i",&opcion);
 	switch(opcion){
-	case 1: 
+	case 1:// Búsqueda por título
 		printf("Ingrese el título del libro: \n");
 	    scanf("%s",busqueda);
 		for(i=0;i<cantidad;i++){
@@ -60,7 +68,7 @@ void buscar_libros(struct libros c[20],int cantidad){
 			printf("No se encontró el libro.\n");
 		}
 		break;
-	case 2: 
+	case 2:// Búsqueda por autor
 		printf("Ingrese el autor del libro: \n");
 		scanf("%s",busqueda);
 		for(i=0;i<cantidad;i++){
@@ -77,7 +85,7 @@ void buscar_libros(struct libros c[20],int cantidad){
 			printf("No se encontró el libro.\n");
 		}
 		break;
-	case 3: 
+	case 3:// Búsqueda por año de publicación 
 		printf("Ingrese el año de publicación: \n");
 		scanf("%i",&buscar);
 		for(i=0;i<cantidad;i++){
@@ -99,8 +107,9 @@ void buscar_libros(struct libros c[20],int cantidad){
 	}
 	}
 }
-void guardar_lista(struct libros c[20],int cantidad){
-	FILE *lista=fopen("Lista.dat","wb");
+// Guarda la lista de libros en un archivo binario	
+void guardar_lista(struct libros c[MAX_LIBROS],int cantidad){
+	FILE *lista=fopen("Lista.dat","wb");// Abrir archivo en modo binario escritura
 	
 	if(lista==NULL){
 		printf("Problemas al guardar lista");
@@ -111,7 +120,8 @@ void guardar_lista(struct libros c[20],int cantidad){
 	fclose(lista);
 	printf("Lista guardada correctamente.\n");
 }
-bool buscar_en_archivo(struct libros c[20],int *cantidad){
+// Carga libros desde un archivo binario	
+bool buscar_en_archivo(struct libros c[MAX_LIBROS],int *cantidad){
 	FILE *lista=fopen("lista.dat","rb");
 	
 	if(lista==NULL){
@@ -126,20 +136,20 @@ bool buscar_en_archivo(struct libros c[20],int *cantidad){
 }
 int main(int argc, char *argv[]) {
     int opcion,cantidad=0;
-	bool inicio=false;
-	struct libros coleccion[20];
+	bool inicio=false;//>Indica si ya se ingresaron libros
+	struct libros coleccion[MAX_LIBROS];
 	printf("\tBienvenido a gestor de libros\n\n");
 	do{
 		menu();
 		printf("Seleccione la opción que desee: \n");
 		scanf("%i",&opcion);
 		switch(opcion){
-		case 1: 
+		case 1: // Cargar libro
 			inicio=true;
 			cargar_libros(coleccion,cantidad);
 			cantidad++;
 			break;
-		case 2: if(inicio){
+		case 2: if(inicio){ //Mostrar todos los libros
 			mostrar_libros(coleccion,cantidad);
 			break;
 		}
@@ -147,7 +157,7 @@ int main(int argc, char *argv[]) {
 			printf("Primero tienes que cargar libros (opción 1).\n");
 			break;
 		}
-		case 3: if(inicio){
+		case 3: if(inicio){//Buscar libros
 			buscar_libros(coleccion,cantidad);
 			break;
 		}
@@ -155,7 +165,7 @@ int main(int argc, char *argv[]) {
 			printf("Primero tienes que cargar libros (opción 1).\n");
 			break;
 		}
-		case 4: if(inicio){
+		case 4: if(inicio){//Guardar en archivo
 			guardar_lista(coleccion,cantidad);
 			break;
 		}
@@ -163,7 +173,7 @@ int main(int argc, char *argv[]) {
 			printf("Primero tienes que cargar libros (opción 1).\n");
 			break;
 		}
-		case 5: if(buscar_en_archivo(coleccion,&cantidad)){
+		case 5: if(buscar_en_archivo(coleccion,&cantidad)){ //Cargar libros desde el archivo y buscar
 		    inicio=true;
 			buscar_libros(coleccion,cantidad);
 			break;
@@ -171,11 +181,11 @@ int main(int argc, char *argv[]) {
 		else{
 			break;
 		}
-		case 6:
+		case 6:// Salir
 			printf("Gracias por utilizar Gestor de libros!!.\n");
 			break;
 		}
-	} while(opcion!=6);
+	} while(opcion!=6);//
 	
 	return 0;
 }
